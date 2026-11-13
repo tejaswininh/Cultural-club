@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Custom Festive Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0A1128;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1B4D3E;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #C41E3A;
+}
+
+/* Festive Glowing Effects */
+.glow-gold {
+  box-shadow: 0 0 25px -4px rgba(212, 175, 55, 0.35);
+}
+
+.glow-crimson {
+  box-shadow: 0 0 30px -4px rgba(196, 30, 58, 0.45);
+}
+
+.glow-pine {
+  box-shadow: 0 0 25px -4px rgba(27, 77, 62, 0.4);
+}
+
+.glass-festive {
+  background: rgba(15, 26, 58, 0.75);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+.glass-festive-hover:hover {
+  background: rgba(24, 39, 82, 0.85);
+  border-color: rgba(212, 175, 55, 0.35);
+}
+
+/* Festive Fairy Lights Banner styling */
+.fairy-light {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  animation: twinkle 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes twinkle {
+  0% { opacity: 0.3; transform: scale(0.85); filter: brightness(0.8); }
+  100% { opacity: 1; transform: scale(1.15); filter: brightness(1.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
