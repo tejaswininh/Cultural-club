@@ -1,110 +1,192 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
 
-@layer base {
-  body {
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+/* =====================================
+   EVENT SEARCH - CHRISTMAS FEST WEBSITE
+===================================== */
+
+.event-search-section {
+  padding: 80px 8%;
+  background: #080d1d;
+  color: #f8f5ed;
+}
+
+.event-search-header {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.event-search-label {
+  color: #d6ad65;
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: 600;
+}
+
+.event-search-header h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 4vw, 44px);
+  margin: 12px 0;
+}
+
+.event-search-header p {
+  color: #a6adbd;
+  font-size: 15px;
+}
+
+.event-search-input {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto 25px;
+  padding: 16px 22px;
+  border: 1px solid #343b50;
+  border-radius: 12px;
+  background: #11182a;
+  color: white;
+  font-size: 15px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.event-search-input::placeholder {
+  color: #858da0;
+}
+
+.event-search-input:focus {
+  border-color: #d6ad65;
+  box-shadow: 0 0 0 3px rgba(214, 173, 101, 0.12);
+}
+
+.event-filter-buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 25px auto;
+}
+
+.filter-btn {
+  padding: 10px 20px;
+  border: 1px solid #414960;
+  border-radius: 25px;
+  background: #11182a;
+  color: #e5e7eb;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.filter-btn:hover {
+  border-color: #d6ad65;
+  color: #d6ad65;
+}
+
+.filter-btn.active {
+  background: #d6ad65;
+  border-color: #d6ad65;
+  color: #111827;
+}
+
+.event-result-count {
+  max-width: 1200px;
+  margin: 25px auto 18px;
+  color: #a6adbd;
+  font-size: 13px;
+}
+
+.event-results {
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.search-event-card {
+  background: #10172a;
+  border: 1px solid #29334a;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.search-event-card:hover {
+  transform: translateY(-5px);
+  border-color: #c99b54;
+}
+
+.search-event-card img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  display: block;
+}
+
+.search-event-content {
+  padding: 20px;
+}
+
+.event-category {
+  color: #d6ad65;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.search-event-content h3 {
+  color: #f8f5ed;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  margin: 12px 0;
+}
+
+.search-event-content p {
+  color: #a6adbd;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.event-details {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #29334a;
+  color: #d6ad65;
+  font-size: 12px;
+}
+
+.no-events {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 50px 20px;
+  border: 1px solid #29334a;
+  border-radius: 14px;
+  background: #10172a;
+}
+
+.no-events h3 {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.no-events p {
+  color: #a6adbd;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 900px) {
+  .event-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* Custom Festive Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+@media (max-width: 600px) {
+  .event-search-section {
+    padding: 55px 5%;
+  }
 
-::-webkit-scrollbar-track {
-  background: #0A1128;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #1B4D3E;
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #C41E3A;
-}
-
-/* Festive Glowing Effects */
-.glow-gold {
-  box-shadow: 0 0 25px -4px rgba(212, 175, 55, 0.35);
-}
-
-.glow-crimson {
-  box-shadow: 0 0 30px -4px rgba(196, 30, 58, 0.45);
-}
-
-.glow-pine {
-  box-shadow: 0 0 25px -4px rgba(27, 77, 62, 0.4);
-}
-
-.glass-festive {
-  background: rgba(15, 26, 58, 0.75);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(212, 175, 55, 0.15);
-}
-
-.glass-festive-hover:hover {
-  background: rgba(24, 39, 82, 0.85);
-  border-color: rgba(212, 175, 55, 0.35);
-}
-
-/* Festive Fairy Lights Banner styling */
-.fairy-light {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-  animation: twinkle 1.5s infinite alternate ease-in-out;
-}
-
-@keyframes twinkle {
-  0% { opacity: 0.3; transform: scale(0.85); filter: brightness(0.8); }
-  100% { opacity: 1; transform: scale(1.15); filter: brightness(1.6); }
-}
-
-/* Dark theme input autofill and caret defaults */
-input:-webkit-autofill,
-input:-webkit-autofill:hover, 
-input:-webkit-autofill:focus,
-input:-webkit-autofill:active {
-  -webkit-text-fill-color: #ffffff !important;
-  -webkit-box-shadow: 0 0 0px 1000px #060B14 inset !important;
-  transition: background-color 5000s ease-in-out 0s;
-  caret-color: #D4AF37 !important;
-}
-
-/* Auth modal white input contrast and autofill styling */
-.auth-input {
-  background-color: #ffffff !important;
-  color: #111827 !important;
-  caret-color: #111827 !important;
-}
-
-.auth-input::placeholder {
-  color: #94A3B8 !important;
-}
-
-.auth-input:-webkit-autofill,
-.auth-input:-webkit-autofill:hover, 
-.auth-input:-webkit-autofill:focus,
-.auth-input:-webkit-autofill:active {
-  color: #111827 !important;
-  -webkit-text-fill-color: #111827 !important;
-  -webkit-box-shadow: 0 0 0px 1000px #ffffff inset !important;
-  transition: background-color 5000s ease-in-out 0s;
-  caret-color: #111827 !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .event-results {
+    grid-template-columns: 1fr;
   }
 }

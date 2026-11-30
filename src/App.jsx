@@ -1,160 +1,126 @@
-import React, { useState, useEffect } from 'react';
-import Navbar from './components/Navbar';
-import SnowEffect from './components/SnowEffect';
-import Hero from './components/Hero';
-import NoticeBoard from './components/NoticeBoard';
-import EventsFestSchedule from './components/EventsFestSchedule';
-import CulturalWings from './components/CulturalWings';
-import FestiveGallery from './components/FestiveGallery';
-import TeamBoard from './components/TeamBoard';
-import Footer from './components/Footer';
-import TicketBookingModal from './components/TicketBookingModal';
-import JoinClubModal from './components/JoinClubModal';
-import AuthModal from './components/AuthModal';
-import { supabase, testDatabaseConnection } from './lib/supabase';
 
-export default function App() {
-  const [snowEnabled, setSnowEnabled] = useState(true);
-  const [ticketModalEvent, setTicketModalEvent] = useState(null);
-  const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
-  const [initialWingForJoin, setInitialWingForJoin] = useState('');
+import { useState } from "react";
+import { UPCOMING_EVENTS } from "./data/clubData";
 
-  // Authentication State
-  const [user, setUser] = useState(null);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [dbStatus, setDbStatus] = useState({ checking: true, connected: false });
+function EventSearch() {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
 
-  // Check auth session & test database connectivity on mount
-  useEffect(() => {
-    // 1. Test database connection
-    testDatabaseConnection().then((res) => {
-      setDbStatus({ checking: false, connected: res.ok, error: res.error });
-      if (res.ok) {
-        console.log('✅ Supabase database connected successfully (events table accessible).');
-      } else {
-        console.warn('⚠️ Supabase connection warning:', res.error);
-      }
-    });
+  const categories = [
+    "All",
+    "Music",
+    "Dance",
+    "Drama",
+    "Arts",
+    "Literary",
+    "Grand Finale"
+  ];
 
-    // 2. Restore active session if available
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-    });
+  const filteredEvents = UPCOMING_EVENTS.filter((event) => {
+    const searchContent = [
+      event.title,
+      event.description,
+      event.category,
+      event.wing,
+      event.performer
+    ].join(" ").toLowerCase();
 
-    // 3. Listen to auth state changes (login, logout, token refresh)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
+    const matchesSearch = searchContent.includes(
+      searchTerm.trim().toLowerCase()
+    );
 
-    return () => {
-      subscription?.unsubscribe();
-    };
-  }, []);
+    const matchesCategory =
+      selectedCategory === "All" ||
+      event.category === selectedCategory;
 
-  // Handle Logout
-  const handleSignOut = async () => {
-    try {
-      await supabase.auth.signOut();
-      setUser(null);
-    } catch (err) {
-      console.error('Error signing out:', err.message);
-    }
-  };
-
-  // Scroll to section helper
-  const handleScrollToSection = (sectionId) => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
-  // Open ticket modal with selected event
-  const handleSelectEventForBooking = (event) => {
-    setTicketModalEvent(event);
-  };
-
-  // Open audition / join modal with optional wing pre-selection
-  const handleOpenJoinModal = (wingName = '') => {
-    setInitialWingForJoin(typeof wingName === 'string' ? wingName : '');
-    setIsJoinModalOpen(true);
-  };
+    return matchesSearch && matchesCategory;
+  });
 
   return (
-    <div className="relative min-h-screen bg-night-950 text-slate-100 font-sans selection:bg-crimson-600 selection:text-white overflow-x-hidden">
-      {/* Dynamic Canvas Snowfall Layer */}
-      <SnowEffect enabled={snowEnabled} />
+    <section id="discover-events" className="event-search-section">
 
-      {/* Main Festive Navigation Bar */}
-      <Navbar
-        user={user}
-        onOpenAuthModal={() => setIsAuthModalOpen(true)}
-        onSignOut={handleSignOut}
-        snowEnabled={snowEnabled}
-        setSnowEnabled={setSnowEnabled}
-        onOpenJoinModal={() => handleOpenJoinModal()}
-        onScrollToSection={handleScrollToSection}
+      <div className="event-search-header">
+        <span className="event-search-label">FIND YOUR EXPERIENCE</span>
+        <h2>Discover Events</h2>
+        <p>Find your next favourite campus experience.</p>
+      </div>
+
+      <input
+        type="text"
+        placeholder="Search events, activities, performers..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        className="event-search-input"
       />
 
-      {/* Main Content Sections */}
-      <main>
-        {/* Hero Section with Countdown & Fest Banner */}
-        <Hero
-          onOpenJoinModal={() => handleOpenJoinModal()}
-          onScrollToSection={handleScrollToSection}
-        />
+      <div className="event-filter-buttons">
+        {categories.map((category) => (
+          <button
+            key={category}
+            onClick={() => setSelectedCategory(category)}
+            className={
+              selectedCategory === category
+                ? "filter-btn active"
+                : "filter-btn"
+            }
+          >
+            {category}
+          </button>
+        ))}
+      </div>
 
-        {/* Priority Campus Notice & Announcements Board */}
-        <NoticeBoard
-          onOpenJoinModal={() => handleOpenJoinModal()}
-        />
+      <p className="event-result-count">
+        {filteredEvents.length} events found
+      </p>
 
-        {/* Signature Events & 5-Day Schedule Timeline */}
-        <EventsFestSchedule
-          onSelectEventForBooking={handleSelectEventForBooking}
-        />
+      <div className="event-results">
+        {filteredEvents.length > 0 ? (
+          filteredEvents.map((event) => (
+            <div className="search-event-card" key={event.id}>
 
-        {/* 6 Creative Cultural Wings */}
-        <CulturalWings
-          onOpenJoinModal={handleOpenJoinModal}
-        />
+              <img
+                src={event.coverImage}
+                alt={event.title}
+              />
 
-        {/* Past Gala Photo Highlights Lightbox Gallery */}
-        <FestiveGallery />
+              <div className="search-event-content">
 
-        {/* Leadership Executive Committee & Faculty Board */}
-        <TeamBoard />
-      </main>
+                <span className="event-category">
+                  {event.category}
+                </span>
 
-      {/* Festive Footer */}
-      <Footer
-        onScrollToSection={handleScrollToSection}
-        onOpenJoinModal={() => handleOpenJoinModal()}
-      />
+                <h3>{event.title}</h3>
 
-      {/* Ticket Pass Booking Modal */}
-      {ticketModalEvent && (
-        <TicketBookingModal
-          event={ticketModalEvent}
-          user={user}
-          onClose={() => setTicketModalEvent(null)}
-        />
-      )}
+                <p>{event.description}</p>
 
-      {/* Audition / Join Society Modal */}
-      <JoinClubModal
-        isOpen={isJoinModalOpen}
-        initialWing={initialWingForJoin}
-        user={user}
-        onClose={() => setIsJoinModalOpen(false)}
-      />
+                <div className="event-details">
+                  <span>{event.day}</span>
+                  <span>{event.time}</span>
+                  <span>{event.price}</span>
+                </div>
 
-      {/* Supabase Authentication Modal (Sign In & Sign Up) */}
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onAuthSuccess={(authenticatedUser) => setUser(authenticatedUser)}
-      />
-    </div>
+              </div>
+            </div>
+          ))
+        ) : (
+          <div className="no-events">
+            <h3>No events found!</h3>
+            <p>Try another keyword or select a different category.</p>
+            <button
+              className="filter-btn active"
+              onClick={() => {
+                setSearchTerm("");
+                setSelectedCategory("All");
+              }}
+            >
+              Clear Filters
+            </button>
+          </div>
+        )}
+      </div>
+
+    </section>
   );
 }
+
+export default EventSearch;
