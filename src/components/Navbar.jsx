@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { Sparkles, Calendar, Users, Image, Bell, Menu, X, Snowflake, Ticket, Music } from 'lucide-react';
+import { Sparkles, Calendar, Users, Image, Bell, Menu, X, Snowflake, Ticket, Music, User, LogOut } from 'lucide-react';
 import { CLUB_INFO } from '../data/clubData';
 
 export default function Navbar({ 
+  user,
+  onOpenAuthModal,
+  onSignOut,
   onOpenJoinModal, 
-  onOpenTicketModal, 
   snowEnabled, 
   setSnowEnabled 
 }) {
@@ -16,6 +18,8 @@ export default function Navbar({
     '#C41E3A', '#D4AF37', '#1B4D3E', '#F8FAFC', '#E34242',
     '#D4AF37', '#1B4D3E', '#C41E3A', '#D4AF37', '#469672'
   ];
+
+  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Member';
 
   return (
     <header className="sticky top-0 z-40 bg-night/90 backdrop-blur-md border-b border-gold-500/20 shadow-xl">
@@ -126,6 +130,36 @@ export default function Navbar({
               <span className="hidden md:inline">{snowEnabled ? 'Snow: On' : 'Snow: Off'}</span>
             </button>
 
+            {/* Authentication Button: Sign In or User Profile Badge */}
+            {!user ? (
+              <button
+                type="button"
+                onClick={onOpenAuthModal}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-night-card hover:bg-night-light border border-white/10 hover:border-gold-400/50 text-slate-200 hover:text-white text-xs font-semibold transition-all duration-200 shadow-sm"
+              >
+                <User className="w-3.5 h-3.5 text-gold-400" />
+                <span>Sign In</span>
+              </button>
+            ) : (
+              <div className="flex items-center gap-2">
+                <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-night-950/80 border border-gold-500/30 text-xs">
+                  <User className="w-3.5 h-3.5 text-gold-400" />
+                  <span className="text-white font-medium max-w-[110px] truncate">
+                    {displayName}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="p-2 sm:px-2.5 sm:py-2 rounded-xl bg-white/5 hover:bg-crimson-950/80 border border-white/10 hover:border-crimson-500/40 text-slate-300 hover:text-crimson-300 text-xs font-medium transition-colors"
+                  title="Sign Out"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden md:inline ml-1">Sign Out</span>
+                </button>
+              </div>
+            )}
+
             {/* Audition / Join Button */}
             <button
               type="button"
@@ -166,6 +200,39 @@ export default function Navbar({
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden bg-night-card border-b border-gold-500/20 px-5 py-6 space-y-4 animate-fadeIn">
+          {/* User status on mobile */}
+          {user ? (
+            <div className="p-3 rounded-xl bg-night-950/80 border border-gold-500/30 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-xs">
+                <User className="w-4 h-4 text-gold-400" />
+                <span className="text-white font-medium">{displayName}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onSignOut();
+                }}
+                className="text-xs text-crimson-400 hover:text-crimson-300 flex items-center gap-1"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenAuthModal();
+              }}
+              className="w-full py-2.5 rounded-xl bg-night-light border border-white/15 text-slate-200 font-semibold text-xs flex items-center justify-center gap-2"
+            >
+              <User className="w-4 h-4 text-gold-400" />
+              <span>Sign In / Create Account</span>
+            </button>
+          )}
+
           <nav className="flex flex-col space-y-3">
             <a
               href="#events"

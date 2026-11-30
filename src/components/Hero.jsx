@@ -58,7 +58,7 @@ export default function Hero({ onOpenJoinModal, onScrollToSection }) {
             Winter Bells
           </span>
           <span className="block text-2xl sm:text-4xl md:text-5xl font-serif italic text-crimson-400 font-normal mt-2">
-            &amp; Yuletide Cultural Gala
+            &amp; Christmas Carnival
           </span>
         </h1>
 

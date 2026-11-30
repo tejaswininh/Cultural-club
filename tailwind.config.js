@@ -54,6 +54,8 @@ export default {
           DEFAULT: '#0A1128',
           card: '#0F1A3A',
           light: '#182752',
+          900: '#0A1128',
+          950: '#060B14',
         }
       },
       animation: {

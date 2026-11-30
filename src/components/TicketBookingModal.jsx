@@ -4,10 +4,10 @@ import {
   Download, Sparkles, User, Mail, Hash, Phone, ShieldCheck, Printer
 } from 'lucide-react';
 
-export default function TicketBookingModal({ event, onClose }) {
+export default function TicketBookingModal({ event, user, onClose }) {
   const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
+    fullName: user?.user_metadata?.full_name || '',
+    email: user?.email || '',
     studentId: '',
     phone: '',
     passType: 'General Student Pass',
@@ -16,6 +16,16 @@ export default function TicketBookingModal({ event, onClose }) {
 
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [passCode, setPassCode] = useState('');
+
+  useEffect(() => {
+    if (user) {
+      setFormData(prev => ({
+        ...prev,
+        fullName: prev.fullName || user.user_metadata?.full_name || '',
+        email: prev.email || user.email || ''
+      }));
+    }
+  }, [user]);
 
   useEffect(() => {
     // Generate random pass code on mount

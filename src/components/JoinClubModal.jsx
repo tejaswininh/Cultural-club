@@ -5,10 +5,10 @@ import {
 } from 'lucide-react';
 import { CULTURAL_WINGS } from '../data/clubData';
 
-export default function JoinClubModal({ isOpen, initialWing, onClose }) {
+export default function JoinClubModal({ isOpen, initialWing, user, onClose }) {
   const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
+    fullName: user?.user_metadata?.full_name || '',
+    email: user?.email || '',
     phone: '',
     department: '2nd Year B.Tech / B.A',
     selectedWing: '',
@@ -19,6 +19,16 @@ export default function JoinClubModal({ isOpen, initialWing, onClose }) {
 
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [auditionId, setAuditionId] = useState('');
+
+  useEffect(() => {
+    if (user) {
+      setFormData(prev => ({
+        ...prev,
+        fullName: prev.fullName || user.user_metadata?.full_name || '',
+        email: prev.email || user.email || ''
+      }));
+    }
+  }, [user]);
 
   useEffect(() => {
     if (initialWing) {
