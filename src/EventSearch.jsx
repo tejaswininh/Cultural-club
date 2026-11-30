@@ -1,8 +1,5 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { UPCOMING_EVENTS } from "./data/clubData";
-import React, { useState } from "react";
-import { UPCOMING_EVENTS } from "./data";
-
 function EventSearch() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");

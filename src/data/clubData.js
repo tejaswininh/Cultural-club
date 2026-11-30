@@ -80,7 +80,7 @@ export const CULTURAL_WINGS = [
     lead: "Madhav Nambiar",
     rehearsalDays: "Mon & Wed · 5:00 PM",
     image: "https://images.unsplash.com/photo-1547153760-18fc86324498?w=800&auto=format&fit=crop&q=80",
-    tags: ["Kathak Fusion", "Folk Beats", "Carnatic Rhythm", "Costume Art"]
+    tags: ["Kathak Fusion", "Folk Beats", "Flash Mob", "Duet"]
   }
 ];
 
@@ -119,7 +119,7 @@ export const UPCOMING_EVENTS = [
     feeAmount: 149,
     spotsLeft: 18,
     badge: "High Energy",
-    coverImage: "https://images.unsplash.com/photo-1545959570-a94486510a26?w=800&auto=format&fit=crop&q=80",
+    coverImage: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=800&auto=format&fit=crop&q=80",
     description: "1v1 and 3v3 dance battles judged by national choreographers. Hip-hop, popping, locking, waacking, and festive fusion beats.",
     performer: "Judge Panel: RedBull BC One Finalists & Rhythm Troupe",
     includesPass: true,
@@ -296,7 +296,7 @@ export const GALLERY_IMAGES = [
     title: "Dance Clash '26",
     category: "Dance",
     year: "Gala '25",
-    url: "https://images.unsplash.com/photo-1545959570-a94486510a26?w=800&auto=format&fit=crop&q=80",
+    url: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=800&auto=format&fit=crop&q=80",
     caption: "Dance battle finalists lighting up the central circle under fairy lights."
   },
   {

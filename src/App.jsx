@@ -1,126 +1,203 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import EventSearch from "./EventSearch";
 import { UPCOMING_EVENTS } from "./data/clubData";
 
-function EventSearch() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
+const STORAGE_KEY = "cultural-club-notifications";
 
-  const categories = [
-    "All",
-    "Music",
-    "Dance",
-    "Drama",
-    "Arts",
-    "Literary",
-    "Grand Finale"
-  ];
+function getSavedState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved
+      ? JSON.parse(saved)
+      : { read: [], dismissed: [] };
+  } catch {
+    return { read: [], dismissed: [] };
+  }
+}
 
-  const filteredEvents = UPCOMING_EVENTS.filter((event) => {
-    const searchContent = [
-      event.title,
-      event.description,
-      event.category,
-      event.wing,
-      event.performer
-    ].join(" ").toLowerCase();
+function NotificationCenter() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [savedState, setSavedState] = useState(getSavedState);
 
-    const matchesSearch = searchContent.includes(
-      searchTerm.trim().toLowerCase()
-    );
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(savedState));
+  }, [savedState]);
 
-    const matchesCategory =
-      selectedCategory === "All" ||
-      event.category === selectedCategory;
+  // Use existing event data as notifications
+  const notifications = UPCOMING_EVENTS.map((event) => ({
+    id: event.id,
+    title: event.title,
+    description: event.description,
+    tag: event.category,
+    date: event.day,
+  }));
 
-    return matchesSearch && matchesCategory;
-  });
+  const visibleNotifications = notifications.filter(
+    (item) => !savedState.dismissed.includes(item.id)
+  );
+
+  const unreadCount = visibleNotifications.filter(
+    (item) => !savedState.read.includes(item.id)
+  ).length;
+
+  const markAsRead = (id) => {
+    setSavedState((previous) => ({
+      ...previous,
+      read: [...new Set([...previous.read, id])],
+    }));
+  };
+
+  const markAllAsRead = () => {
+    setSavedState((previous) => ({
+      ...previous,
+      read: [
+        ...new Set([
+          ...previous.read,
+          ...visibleNotifications.map((item) => item.id),
+        ]),
+      ],
+    }));
+  };
+
+  const dismissNotification = (id) => {
+    setSavedState((previous) => ({
+      ...previous,
+      dismissed: [...new Set([...previous.dismissed, id])],
+    }));
+  };
 
   return (
-    <section id="discover-events" className="event-search-section">
+    <div className="notification-center">
+      <button
+        type="button"
+        className="notification-trigger"
+        onClick={() => setIsOpen((previous) => !previous)}
+        aria-expanded={isOpen}
+      >
+        <span className="notification-bell">🔔</span>
+        <span className="notification-bell-label">
+          Notifications
+        </span>
 
-      <div className="event-search-header">
-        <span className="event-search-label">FIND YOUR EXPERIENCE</span>
-        <h2>Discover Events</h2>
-        <p>Find your next favourite campus experience.</p>
-      </div>
+        {unreadCount > 0 && (
+          <span className="notification-count">
+            {unreadCount}
+          </span>
+        )}
+      </button>
 
-      <input
-        type="text"
-        placeholder="Search events, activities, performers..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        className="event-search-input"
-      />
-
-      <div className="event-filter-buttons">
-        {categories.map((category) => (
-          <button
-            key={category}
-            onClick={() => setSelectedCategory(category)}
-            className={
-              selectedCategory === category
-                ? "filter-btn active"
-                : "filter-btn"
-            }
-          >
-            {category}
-          </button>
-        ))}
-      </div>
-
-      <p className="event-result-count">
-        {filteredEvents.length} events found
-      </p>
-
-      <div className="event-results">
-        {filteredEvents.length > 0 ? (
-          filteredEvents.map((event) => (
-            <div className="search-event-card" key={event.id}>
-
-              <img
-                src={event.coverImage}
-                alt={event.title}
-              />
-
-              <div className="search-event-content">
-
-                <span className="event-category">
-                  {event.category}
-                </span>
-
-                <h3>{event.title}</h3>
-
-                <p>{event.description}</p>
-
-                <div className="event-details">
-                  <span>{event.day}</span>
-                  <span>{event.time}</span>
-                  <span>{event.price}</span>
-                </div>
-
-              </div>
+      {isOpen && (
+        <div className="notification-panel">
+          <div className="notification-panel-header">
+            <div>
+              <h3>Notifications</h3>
+              <p>
+                {unreadCount === 0
+                  ? "You're all caught up!"
+                  : `${unreadCount} unread notifications`}
+              </p>
             </div>
-          ))
-        ) : (
-          <div className="no-events">
-            <h3>No events found!</h3>
-            <p>Try another keyword or select a different category.</p>
+
             <button
-              className="filter-btn active"
-              onClick={() => {
-                setSearchTerm("");
-                setSelectedCategory("All");
-              }}
+              type="button"
+              className="notification-close"
+              onClick={() => setIsOpen(false)}
             >
-              Clear Filters
+              ×
             </button>
           </div>
-        )}
-      </div>
 
-    </section>
+          {unreadCount > 0 && (
+            <button
+              type="button"
+              className="mark-all-read"
+              onClick={markAllAsRead}
+            >
+              Mark all as read
+            </button>
+          )}
+
+          <div className="notification-list">
+            {visibleNotifications.length > 0 ? (
+              visibleNotifications.map((item) => {
+                const isRead = savedState.read.includes(item.id);
+
+                return (
+                  <div
+                    key={item.id}
+                    className={`notification-item ${
+                      isRead ? "read" : "unread"
+                    }`}
+                  >
+                    <div className="notification-item-top">
+                      <span className="notification-tag">
+                        {item.tag}
+                      </span>
+                      <span className="notification-date">
+                        {item.date}
+                      </span>
+                    </div>
+
+                    <div className="notification-message">
+                      <h4>
+                        {!isRead && (
+                          <span className="unread-dot" />
+                        )}
+                        {item.title}
+                      </h4>
+                      <p>{item.description}</p>
+                    </div>
+
+                    <div className="notification-actions">
+                      {!isRead && (
+                        <button
+                          type="button"
+                          onClick={() => markAsRead(item.id)}
+                        >
+                          Mark as read
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        className="dismiss-button"
+                        onClick={() => dismissNotification(item.id)}
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="notification-empty">
+                <span>✦</span>
+                <h4>All caught up!</h4>
+                <p>No announcements available.</p>
+              </div>
+            )}
+          </div>
+
+          <div className="notification-footer">
+            Cultural Club · Stay Connected
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
-export default EventSearch;
+function App() {
+  return (
+    <main>
+      <div className="notification-toolbar">
+        <NotificationCenter />
+      </div>
+
+      <EventSearch />
+    </main>
+  );
+}
+
+export default App;
